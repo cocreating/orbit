@@ -182,6 +182,10 @@ button:focus-visible {
   border-color: var(--line-strong);
 }
 
+.plate-btn {
+  white-space: nowrap;
+}
+
 .plate-btn .sep {
   opacity: 0.45;
 }
@@ -454,7 +458,7 @@ button:focus-visible {
 
 .sculpt-grid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -875,9 +879,9 @@ button:focus-visible {
 }
 
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
-@media (max-width: 960px) {
+@media (max-width: 1140px) {
   .sculpt-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .deck {
     grid-template-columns: 1fr;
@@ -905,7 +909,15 @@ button:focus-visible {
     display: none;
   }
   .sculpt-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sculpt-drawer {
+    padding: 8px 10px;
+    gap: 7px;
+  }
+  .slider-track {
+    height: 16px;
   }
   .ring-hud {
     top: 8px;

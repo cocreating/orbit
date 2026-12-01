@@ -1,5 +1,11 @@
 import { PARAM_ID, PARAM_KEY_TO_ID, type OrbitAudioEngine, type ParamKey } from '../audio/engine';
 import { SCALES, formatHarmonyLabel, scaleDegreeToNote, type ScaleId } from '../audio/scales';
+import {
+  ARP_MODES,
+  OrbitalArpeggiator,
+  type ArpMode,
+  type ArpNoteVisual,
+} from './arpeggiator';
 import { CONTOUR_RES, PLATES, makeHillContour, type PlatePreset } from './presets';
 
 export interface RingMeta {
@@ -47,7 +53,7 @@ export const RING_META: readonly RingMeta[] = [
   {
     id: 4,
     name: 'WIRE',
-    desc: 'NO-INPUT FEEDBACK & TAPE',
+    desc: 'VELVET HALO & TAPE',
     baseOctave: 3,
     degreePool: [0, 4, 7, 9, 11],
     decayRange: [0.45, 0.88],
@@ -115,10 +121,12 @@ export class OrbitSequencer {
   };
 
   public rings: RingState[] = [];
+  public readonly arp = new OrbitalArpeggiator();
 
   /** Smoothly decaying energy [0..1] for each of the 12 pitch classes (center polygon). */
   public readonly pitchEnergy = new Float32Array(12);
   public ripples: RippleEvent[] = [];
+  public arpRays: ArpNoteVisual[] = [];
 
   private levelSyncAccum = 0;
 
@@ -135,6 +143,9 @@ export class OrbitSequencer {
     this.scaleId = plate.scaleId;
     this.theme = plate.theme;
     this.params = { ...plate.params };
+    this.arp.mode = plate.arpMode;
+    this.arp.rate = plate.arpRate;
+    this.arp.reset();
 
     this.rings = plate.rings.map((r, id) => ({
       id,
@@ -154,6 +165,7 @@ export class OrbitSequencer {
     this.pitchEnergy.fill(0);
     this.pitchEnergy[this.rootPc] = 0.85;
     this.ripples = [];
+    this.arpRays = [];
 
     if (engine) {
       this.syncAllToEngine(engine);
@@ -274,9 +286,12 @@ export class OrbitSequencer {
       this.pitchEnergy[i] = Math.max(0, this.pitchEnergy[i] - dtSec * decayRate);
     }
 
-    // Prune expired ripples
+    // Prune expired ripples and arp chord rays
     if (this.ripples.length > 0) {
       this.ripples = this.ripples.filter((rp) => nowSec - rp.bornAt < 2.2);
+    }
+    if (this.arpRays.length > 0) {
+      this.arpRays = this.arpRays.filter((ray) => nowSec - ray.bornAt < 1.45);
     }
 
     if (!playing) return;
@@ -316,6 +331,36 @@ export class OrbitSequencer {
 
       this.fireRingStep(ring, step, contourVal, pin === 1, nowSec, engine);
     }
+
+    // Advance the Generative Orbital Arpeggiator
+    const pluckRing = this.rings[3];
+    const chordRing = this.rings[2];
+    const arpAudible = anySolo ? pluckRing.solo || chordRing.solo : !pluckRing.muted || !chordRing.muted;
+    if (arpAudible) {
+      const contourEnergy =
+        (this.sampleContour(pluckRing, pluckRing.phase) +
+          this.sampleContour(chordRing, chordRing.phase)) *
+        0.5;
+      this.arp.advance(
+        dtSec,
+        nowSec,
+        this.bpm,
+        this.rootPc,
+        this.scaleId,
+        contourEnergy,
+        this.isPadActive('half'),
+        this.isPadActive('rev'),
+        engine,
+        (vis) => {
+          this.pitchEnergy[vis.pitchClass] = Math.min(
+            1,
+            Math.max(this.pitchEnergy[vis.pitchClass], 0.5 + vis.velocity * 0.45)
+          );
+          this.arpRays.push(vis);
+          if (this.arpRays.length > 24) this.arpRays.shift();
+        }
+      );
+    }
   }
 
   private fireRingStep(
@@ -351,6 +396,7 @@ export class OrbitSequencer {
     const decay = minD + contourVal * (maxD - minD);
 
     engine.trigger(ring.id, freq, velocity, pan, decay);
+    this.arp.onRingTrigger(ring.id, contourVal, angle, nowSec, degree);
 
     ring.lastFireTime = nowSec;
     ring.lastPitchClass = pitchClass;
@@ -383,7 +429,9 @@ export class OrbitSequencer {
       this.params.warmth = 0.25 + Math.random() * 0.55;
       this.params.tone = 0.34 + Math.random() * 0.48;
       this.params.tide = 0.30 + Math.random() * 0.50;
-      this.params.drift = 0.14 + Math.random() * 0.44;
+      this.params.drift = 0.14 + Math.random() * 0.38;
+      this.arp.mode = ARP_MODES[Math.floor(Math.random() * ARP_MODES.length)].id;
+      this.arp.rate = 0.25 + Math.random() * 0.52;
     }
 
     const usedLengths = new Set<number>();
@@ -444,6 +492,8 @@ export class OrbitSequencer {
       r: this.rootPc,
       s: this.scaleId,
       t: this.theme,
+      am: this.arp.mode,
+      ar: Math.round(this.arp.rate * 100) / 100,
       p: this.params,
       rings: this.rings.map((r) => ({
         st: r.steps,
@@ -468,6 +518,8 @@ export class OrbitSequencer {
       if (typeof data.r === 'number') this.rootPc = ((data.r % 12) + 12) % 12;
       if (typeof data.s === 'string') this.scaleId = data.s as ScaleId;
       if (data.t === 'day' || data.t === 'night') this.theme = data.t;
+      if (typeof data.am === 'string') this.arp.mode = data.am as ArpMode;
+      if (typeof data.ar === 'number') this.arp.rate = Math.max(0, Math.min(1, data.ar));
       if (data.p && typeof data.p === 'object') {
         this.params = { ...this.params, ...data.p };
       }

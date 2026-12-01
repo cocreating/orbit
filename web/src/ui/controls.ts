@@ -1,5 +1,6 @@
 import { PARAM_KEY_TO_ID, type OrbitAudioEngine, type ParamKey } from '../audio/engine';
 import { NOTE_NAMES, SCALES, getScale } from '../audio/scales';
+import { ARP_MODES, type ArpMode } from '../generative/arpeggiator';
 import { PLATES } from '../generative/presets';
 import {
   DIVISIONS,
@@ -23,18 +24,19 @@ const VOICE_GLYPHS: readonly string[] = [
 ];
 
 interface SliderSpec {
-  key: ParamKey;
+  key: ParamKey | 'arpRate';
   label: string;
 }
 
 const SCULPT_SLIDERS: readonly SliderSpec[] = [
   { key: 'space', label: 'SPACE' },
   { key: 'shimmer', label: 'SHIMMER' },
-  { key: 'feedback', label: 'FEEDBACK' },
+  { key: 'feedback', label: 'VELVET' },
   { key: 'warmth', label: 'WARMTH' },
   { key: 'tone', label: 'TONE' },
   { key: 'tide', label: 'TIDE' },
   { key: 'drift', label: 'DRIFT' },
+  { key: 'arpRate', label: 'ARP RATE' },
   { key: 'master', label: 'LEVEL' },
 ];
 
@@ -54,9 +56,10 @@ export class DeckController {
   private voiceButtons: HTMLButtonElement[] = [];
   private voiceMeters: HTMLSpanElement[] = [];
   private sliderEls = new Map<
-    ParamKey,
+    ParamKey | 'arpRate',
     { fill: HTMLDivElement; cursor: HTMLDivElement; val: HTMLSpanElement }
   >();
+  private arpButtons: HTMLButtonElement[] = [];
   private rootButtons: HTMLButtonElement[] = [];
   private scaleButtons: HTMLButtonElement[] = [];
   private padButtons = new Map<PadName, HTMLButtonElement>();
@@ -181,8 +184,12 @@ export class DeckController {
         const updateFromEvent = (e: PointerEvent) => {
           const rect = track.getBoundingClientRect();
           const v = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
-          this.seq.params[spec.key] = v;
-          this.engine.setParam(PARAM_KEY_TO_ID[spec.key], v);
+          if (spec.key === 'arpRate') {
+            this.seq.arp.rate = v;
+          } else {
+            this.seq.params[spec.key] = v;
+            this.engine.setParam(PARAM_KEY_TO_ID[spec.key], v);
+          }
           this.updateSliderVisual(spec.key, v);
         };
 
@@ -199,6 +206,25 @@ export class DeckController {
         grid.appendChild(wrap);
         this.sliderEls.set(spec.key, { fill, cursor, val: valEl });
       }
+    }
+
+    const arpRow = document.getElementById('arp-chips');
+    if (arpRow) {
+      arpRow.innerHTML = '';
+      ARP_MODES.forEach((m) => {
+        const btn = document.createElement('button');
+        btn.className = 'chip-btn';
+        btn.textContent = m.label;
+        btn.dataset.arp = m.id;
+        btn.addEventListener('click', () => {
+          this.seq.arp.mode = m.id as ArpMode;
+          this.seq.arp.reset();
+          this.refreshAll();
+          this.onToast(`ARP · ${m.label}`);
+        });
+        arpRow.appendChild(btn);
+        this.arpButtons.push(btn);
+      });
     }
 
     const rootRow = document.getElementById('root-chips');
@@ -418,6 +444,16 @@ export class DeckController {
       dealBtn.addEventListener('pointercancel', () => releaseDeal(false));
     }
 
+    // ARP mode quick cycle button on deck
+    document.getElementById('btn-arp')?.addEventListener('click', () => {
+      const idx = ARP_MODES.findIndex((m) => m.id === this.seq.arp.mode);
+      const next = ARP_MODES[(idx + 1) % ARP_MODES.length];
+      this.seq.arp.mode = next.id;
+      this.seq.arp.reset();
+      this.refreshAll();
+      this.onToast(`ARP · ${next.label}`);
+    });
+
     // SCULPT drawer toggle
     const sculptBtn = document.getElementById('btn-sculpt');
     const drawer = document.getElementById('sculpt-drawer');
@@ -499,6 +535,13 @@ export class DeckController {
       } else if (key >= '1' && key <= '5') {
         this.seq.selectedRing = Number(key) - 1;
         this.refreshAll();
+      } else if (key === 'a') {
+        const idx = ARP_MODES.findIndex((m) => m.id === this.seq.arp.mode);
+        const next = ARP_MODES[(idx + 1) % ARP_MODES.length];
+        this.seq.arp.mode = next.id;
+        this.seq.arp.reset();
+        this.refreshAll();
+        this.onToast(`ARP · ${next.label}`);
       } else if (key === 'd') {
         this.seq.deal(e.shiftKey, this.engine.isRunning() ? this.engine : undefined);
         this.refreshAll();
@@ -610,8 +653,18 @@ export class DeckController {
 
   private refreshSlidersAndTuning(): void {
     for (const spec of SCULPT_SLIDERS) {
-      this.updateSliderVisual(spec.key, this.seq.params[spec.key]);
+      const val = spec.key === 'arpRate' ? this.seq.arp.rate : this.seq.params[spec.key];
+      this.updateSliderVisual(spec.key, val);
     }
+    const arpBtn = document.getElementById('btn-arp');
+    const arpLabel = document.getElementById('arp-btn-label');
+    const curArp = ARP_MODES.find((m) => m.id === this.seq.arp.mode) ?? ARP_MODES[0];
+    if (arpLabel) arpLabel.textContent = `ARP · ${curArp.label}`;
+    arpBtn?.classList.toggle('active', this.seq.arp.mode !== 'off');
+
+    this.arpButtons.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.arp === this.seq.arp.mode);
+    });
     this.rootButtons.forEach((btn, pc) => {
       btn.classList.toggle('active', this.seq.rootPc === pc);
     });
@@ -620,7 +673,7 @@ export class DeckController {
     });
   }
 
-  private updateSliderVisual(key: ParamKey, value: number): void {
+  private updateSliderVisual(key: ParamKey | 'arpRate', value: number): void {
     const els = this.sliderEls.get(key);
     if (!els) return;
     const pct = Math.round(value * 100);

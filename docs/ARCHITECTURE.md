@@ -6,7 +6,8 @@
 flowchart LR
   subgraph UI["Main Thread (TypeScript + Canvas 60fps)"]
     SEQ["OrbitSequencer (5 Coprime Phase Rings)"]
-    CANVAS["OrbitCanvas (Ridge Sculpting + 12-PC Polygon)"]
+    ARP["OrbitalArpeggiator (DRIFT / BLOOM / PENDULUM / CASCADE)"]
+    CANVAS["OrbitCanvas (Ridge Sculpting + 12-PC Polygon + Arp Rays)"]
     DECK["DeckController (Pads, Sculpt Sliders, WAV Rec)"]
   end
 
@@ -16,7 +17,9 @@ flowchart LR
   end
 
   CANVAS -->|"sculptContour / togglePin"| SEQ
+  SEQ -->|"ring triggers + contour"| ARP
   SEQ -->|"trigger + setRingLevel"| BRIDGE
+  ARP -->|"rubato pluck/pad triggers"| BRIDGE
   DECK -->|"setParam (smoothed)"| BRIDGE
   BRIDGE -->|"C-ABI FFI (128-frame blocks)"| WASM
   WASM -->|"scope[64] + levels[8] (~30 Hz)"| CANVAS
@@ -41,8 +44,8 @@ flowchart LR
 [03 CHORD] ChordPadBank x6 (2-op glass/felt FM + sub + ZDF LP) ──────┤          │
 [04 PLUCK] ResonatorBank x6 (1-sample Karplus-Strong + modal BP) ────┘          ▼
                                                                      ┌──────────────────────────┐
-[05 WIRE]  1-Sample Cross-Coupled No-Input Feedback Matrix ─────────►│ FeedbackLoop + Tape Deck │
-           (pink air + resonant ZDF BP/LP + asymmetric tanh + DC)    │ (FREEZE / REV / HALF /   │
+[05 WIRE]  Pitch-Locked Velvet Bowed-Glass & Silk-Breath Halo ──────►│ FeedbackLoop + Tape Deck │
+           (~3-cent chorus waveguide + 1-pole silk damp + soft SVF)  │ (FREEZE / REV / HALF /   │
                                                                      │  Wow & Flutter / Echo)   │
                                                                      └────────────┬─────────────┘
                                                                                   ▼

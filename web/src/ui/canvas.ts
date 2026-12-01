@@ -210,8 +210,9 @@ export class OrbitCanvas {
     // 1. Subtle architectural crosshair & outer compass ticks
     this.drawCoordinateFrame(ctx, inkRgb);
 
-    // 2. Expanding hairline ink ripples from recent voice triggers
+    // 2. Expanding hairline ink ripples & generative arpeggiator chord rays
     this.drawRipples(ctx, inkRgb, nowSec);
+    this.drawArpRays(ctx, inkRgb, nowSec);
 
     // 3. Five concentric phase rings + sculpted radial hills + step nodes + playheads
     for (let i = 0; i < this.seq.rings.length; i++) {
@@ -289,6 +290,44 @@ export class OrbitCanvas {
       ctx.beginPath();
       ctx.arc(rx, ry, expand, 0, TAU);
       ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  private drawArpRays(ctx: CanvasRenderingContext2D, inkRgb: string, nowSec: number): void {
+    if (this.seq.arpRays.length === 0) return;
+    const clockR = Math.max(28, this.ringRadii[0] - this.ringBandWidth * 0.56) * 0.84;
+
+    ctx.save();
+    for (const ray of this.seq.arpRays) {
+      const age = nowSec - ray.bornAt;
+      if (age < 0 || age > 1.45) continue;
+      const t = age / 1.45;
+      const fade = (1 - t) * (1 - t);
+      const r0 = this.ringRadii[ray.ringId] ?? this.ringRadii[3];
+
+      const ox = this.cx + Math.cos(ray.angle) * r0;
+      const oy = this.cy + Math.sin(ray.angle) * r0;
+
+      const pcAngle = TOP_OFFSET + (ray.pitchClass / 12) * TAU;
+      const px = this.cx + Math.cos(pcAngle) * clockR;
+      const py = this.cy + Math.sin(pcAngle) * clockR;
+
+      // Delicate geometric chord tether from firing orbit to central pitch polygon vertex
+      ctx.strokeStyle = `rgba(${inkRgb}, ${(fade * (0.28 + ray.velocity * 0.25)).toFixed(3)})`;
+      ctx.lineWidth = 0.85;
+      ctx.setLineDash([2, 3]);
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Small luminous spark node on the orbit ring
+      ctx.fillStyle = `rgba(${inkRgb}, ${(fade * 0.85).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 2.2 + fade * 1.8, 0, TAU);
+      ctx.fill();
     }
     ctx.restore();
   }

@@ -117,6 +117,10 @@
         <div class="sculpt-grid" id="sculpt-grid"></div>
         <div class="sculpt-tuning-bar">
           <div class="tuning-group">
+            <span class="tuning-label">ARP</span>
+            <div class="chip-row" id="arp-chips"></div>
+          </div>
+          <div class="tuning-group">
             <span class="tuning-label">ROOT</span>
             <div class="chip-row" id="root-chips"></div>
           </div>
@@ -150,6 +154,10 @@
 
           <button id="btn-play" class="play-btn" aria-label="Play or pause engine" title="Play / Pause (Space)">
             <span class="play-glyph" id="play-glyph"></span>
+          </button>
+
+          <button id="btn-arp" class="deck-btn" title="Cycle generative arpeggiator mode (A)">
+            <span id="arp-btn-label">ARP · BLOOM</span>
           </button>
 
           <button id="btn-sculpt" class="deck-btn" title="Open sound & feedback sculpting strip">
@@ -203,13 +211,15 @@
                   <li><strong>02 DRONE</strong> — 4-voice micro-detuned harmonic bed with autonomous <code>TIDE</code> breathing.</li>
                   <li><strong>03 CHORD</strong> — Slow-attack glass/felt FM swells populating the center harmonic polygon.</li>
                   <li><strong>04 PLUCK</strong> — 1-sample fractional-delay Karplus-Strong &amp; modal body resonator.</li>
-                  <li><strong>05 WIRE</strong> — Stereo 1-sample no-input feedback matrix &amp; live tape air loop.</li>
+                  <li><strong>05 WIRE</strong> — Soft pitch-locked velvet bowed-glass &amp; silk-breath harmonic halo + tape loop.</li>
+                  <li><strong>ARP</strong> — Generative orbital arpeggiator (<code>DRIFT</code>, <code>BLOOM</code>, <code>PENDULUM</code>, contour-driven <code>CASCADE</code> flurries).</li>
                 </ul>
               </div>
             </div>
             <div class="guide-keys">
               <span><code>SPACE</code> Play/Pause</span>
               <span><code>1–5</code> Select Ring</span>
+              <span><code>A</code> Cycle Arp</span>
               <span><code>D</code> Deal</span>
               <span><code>F / W / R / H</code> Freeze / Drift / Rev / Half</span>
               <span><code>T</code> Day/Night</span>
