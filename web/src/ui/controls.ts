@@ -47,6 +47,8 @@ export interface DeckControllerOptions {
   onToast: (msg: string) => void;
 }
 
+const THEME_KEY = 'orbit:theme';
+
 export class DeckController {
   private seq: OrbitSequencer;
   private engine: OrbitAudioEngine;
@@ -574,6 +576,11 @@ export class DeckController {
     document.documentElement.setAttribute('data-theme', this.seq.theme);
     const metaTheme = document.getElementById('meta-theme-color');
     metaTheme?.setAttribute('content', this.seq.theme === 'day' ? '#e8e3da' : '#111110');
+    try {
+      window.localStorage.setItem(THEME_KEY, this.seq.theme);
+    } catch {
+      // Ignore storage restrictions
+    }
   }
 
   public setPlayingVisual(playing: boolean): void {

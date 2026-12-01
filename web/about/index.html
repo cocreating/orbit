@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#e8e3da" id="meta-theme-color" />
+    <meta
+      name="description"
+      content="About orbit — Minimal zero-sample generative phase, drone, resonator & feedback instrument synthesized live in Rust + WebAssembly."
+    />
+    <title>about — orbit generative instrument</title>
+    <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="about-body">
+    <div id="about-app" class="landing-page landing-standalone">
+      <!-- Subtle archival paper / sumi grain overlay -->
+      <div class="grain-layer" aria-hidden="true"></div>
+
+      <header class="landing-bar">
+        <div class="topbar-left">
+          <a href="../" class="brand" title="Open orbit instrument">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">orbit</span>
+            <span class="brand-tag">WASM·DSP</span>
+          </a>
+        </div>
+
+        <div class="topbar-center hide-xs">
+          <span class="tele-meta">0 SAMPLES</span>
+          <span class="tele-dot">·</span>
+          <span class="tele-meta">RUST → WEBASSEMBLY</span>
+          <span class="tele-dot hide-sm">·</span>
+          <span class="tele-meta hide-sm">OFFLINE PWA</span>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-about-theme" class="icon-btn" type="button" title="Toggle Day Paper / Night Ink (T)">
+            <span>◐</span>
+          </button>
+          <a href="../" class="pill-btn landing-cta-sm">OPEN INSTRUMENT →</a>
+        </div>
+      </header>
+
+      <main class="landing-scroll">
+        <div class="landing-container">
+          <!-- Hero -->
+          <section class="landing-hero">
+            <div class="landing-hero-copy">
+              <p class="landing-eyebrow">GENERATIVE PHASE &amp; VELVET DRONE INSTRUMENT</p>
+              <h1 class="landing-title">orbit</h1>
+              <p class="landing-lead">
+                A minimal, zero-sample generative sound field synthesized live in Rust &amp; WebAssembly.
+                Five concentric rings rotate at independent lengths—drifting out of phase and reconverging
+                while you sculpt their ridges directly on the canvas.
+              </p>
+              <div class="landing-actions">
+                <a href="../" class="landing-btn-primary">
+                  <span class="landing-play-dot" aria-hidden="true"></span>
+                  <span>OPEN INSTRUMENT</span>
+                </a>
+                <a href="#how-it-works" class="landing-btn-secondary">READ GUIDE ↓</a>
+              </div>
+              <p class="landing-note">
+                RUNS 100% LOCALLY IN YOUR BROWSER · NO AUDIO SAMPLES · HEADPHONES RECOMMENDED
+              </p>
+            </div>
+
+            <!-- Architectural concentric schematic mirroring the live canvas -->
+            <div class="landing-diagram" aria-hidden="true">
+              <svg viewBox="0 0 260 260" width="260" height="260" class="orbit-schematic">
+                <line x1="130" y1="14" x2="130" y2="246" stroke="currentColor" stroke-width="0.6" opacity="0.16" />
+                <line x1="14" y1="130" x2="246" y2="130" stroke="currentColor" stroke-width="0.6" opacity="0.16" />
+
+                <circle cx="130" cy="130" r="108" fill="none" stroke="currentColor" stroke-width="0.85" opacity="0.28" />
+                <circle cx="130" cy="130" r="89" fill="none" stroke="currentColor" stroke-width="0.85" opacity="0.34" />
+                <circle cx="130" cy="130" r="70" fill="none" stroke="currentColor" stroke-width="1" opacity="0.52" />
+                <circle cx="130" cy="130" r="51" fill="none" stroke="currentColor" stroke-width="0.85" opacity="0.38" />
+                <circle cx="130" cy="130" r="32" fill="none" stroke="currentColor" stroke-width="0.85" opacity="0.28" />
+
+                <g class="schematic-spin-slow">
+                  <path
+                    d="M130 22 C176 22, 224 58, 240 108 C246 132, 238 158, 222 182"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.15"
+                    stroke-dasharray="2 3"
+                    opacity="0.55"
+                  />
+                  <circle cx="130" cy="22" r="2.6" fill="currentColor" />
+                  <circle cx="222" cy="182" r="2.4" fill="none" stroke="currentColor" stroke-width="1.1" />
+                </g>
+
+                <g class="schematic-spin-mid">
+                  <path
+                    d="M130 60 C166 56, 206 86, 202 130 C198 168, 168 198, 130 200 C92 202, 56 170, 60 130"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.1"
+                    opacity="0.72"
+                  />
+                  <circle cx="200" cy="130" r="3" fill="currentColor" />
+                  <circle cx="70" cy="96" r="2.4" fill="currentColor" opacity="0.65" />
+                  <circle cx="130" cy="200" r="2.4" fill="none" stroke="currentColor" stroke-width="1.1" />
+                </g>
+
+                <g class="schematic-spin-rev">
+                  <polygon
+                    points="130,104 152,118 148,144 124,154 106,136 112,112"
+                    fill="currentColor"
+                    fill-opacity="0.06"
+                    stroke="currentColor"
+                    stroke-width="1"
+                    opacity="0.78"
+                  />
+                </g>
+                <circle cx="130" cy="130" r="4" fill="currentColor" />
+
+                <text x="134" y="29" font-size="7.5" fill="currentColor" opacity="0.45">05 WIRE</text>
+                <text x="134" y="48" font-size="7.5" fill="currentColor" opacity="0.45">04 PLUCK</text>
+                <text x="134" y="67" font-size="7.5" fill="currentColor" opacity="0.65">03 CHORD</text>
+                <text x="134" y="86" font-size="7.5" fill="currentColor" opacity="0.45">02 DRONE</text>
+                <text x="134" y="105" font-size="7.5" fill="currentColor" opacity="0.45">01 SUB</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 01 / How to Play -->
+          <section class="landing-section" id="how-it-works">
+            <div class="section-head">
+              <span class="section-index">01</span>
+              <h2>HOW IT WORKS</h2>
+              <span class="section-meta">THREE GESTURES · ZERO KNOB CLUTTER</span>
+            </div>
+            <div class="steps-grid">
+              <article class="step-card">
+                <span class="step-num">A · WAKE</span>
+                <h3>Start the live engine</h3>
+                <p>
+                  Tap the center polygon, press <code>●</code>, or hit <code>SPACE</code>. Every tone is
+                  computed sample-by-sample inside a Web Audio <code>AudioWorklet</code>—no pre-recorded loops.
+                </p>
+              </article>
+              <article class="step-card">
+                <span class="step-num">B · SCULPT</span>
+                <h3>Draw hills onto the rings</h3>
+                <p>
+                  Drag along any ring to raise or flatten its radial ridge. Higher contours swell drones,
+                  open filter brightness, and increase note probability. Tap step dots to pin (<code>●</code>)
+                  or silence (<code>×</code>).
+                </p>
+              </article>
+              <article class="step-card">
+                <span class="step-num">C · PERFORM</span>
+                <h3>Shift phase &amp; live tape</h3>
+                <p>
+                  Tap <code>DEAL</code> for fresh contours (hold 0.5s for <em>Super Shuffle</em>), cycle the
+                  generative <code>ARP</code>, or hold <code>FREEZE</code>, <code>DRIFT</code>, <code>REV</code>,
+                  and <code>HALF</code> pads (double-tap to latch).
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <!-- 02 / Voices & Architecture -->
+          <section class="landing-section">
+            <div class="section-head">
+              <span class="section-index">02</span>
+              <h2>FIVE VOICES + ENGINE</h2>
+              <span class="section-meta">RUST DSP · CLICK A VOICE TO INSPECT · DOUBLE-CLICK TO MUTE</span>
+            </div>
+            <div class="voices-list">
+              <div class="voice-row">
+                <div class="voice-row-id">
+                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>
+                  <span>01 SUB</span>
+                </div>
+                <p>Tectonic sub-fundamental anchor with dual micro-detuned oscillators, warm saturation, and slow glide.</p>
+              </div>
+              <div class="voice-row">
+                <div class="voice-row-id">
+                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M1.5 6.5 Q4.75 2.5 8 6.5 T14.5 6.5" fill="none" stroke="currentColor" stroke-width="1.15"/><path d="M1.5 10 Q4.75 6 8 10 T14.5 10" fill="none" stroke="currentColor" stroke-width="1.15" opacity="0.55"/></svg>
+                  <span>02 DRONE</span>
+                </div>
+                <p>4-voice continuous harmonic bed with autonomous <code>TIDE</code> breathing, gentle wavefolding, and resonant filtering.</p>
+              </div>
+              <div class="voice-row">
+                <div class="voice-row-id">
+                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><line x1="2.5" y1="4.5" x2="13.5" y2="4.5" stroke="currentColor" stroke-width="1.2"/><line x1="2.5" y1="8" x2="11" y2="8" stroke="currentColor" stroke-width="1.2"/><line x1="2.5" y1="11.5" x2="13.5" y2="11.5" stroke="currentColor" stroke-width="1.2"/></svg>
+                  <span>03 CHORD</span>
+                </div>
+                <p>6-voice slow-attack glass &amp; felt FM swells that illuminate the central 12-pitch-class harmonic polygon.</p>
+              </div>
+              <div class="voice-row">
+                <div class="voice-row-id">
+                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><polyline points="1.5,9.5 5.5,3.5 9.5,12 12.5,7 14.5,9.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+                  <span>04 PLUCK</span>
+                </div>
+                <p>Physical-modeling Karplus-Strong plucked strings excited by pink-noise mallets through a sympathetic modal body.</p>
+              </div>
+              <div class="voice-row">
+                <div class="voice-row-id">
+                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5 5.5 C2.5 5.5 2.5 10.5 5 10.5 C7.2 10.5 8.8 5.5 11 5.5 C13.5 5.5 13.5 10.5 11 10.5 C8.8 10.5 7.2 5.5 5 5.5 Z" fill="none" stroke="currentColor" stroke-width="1.15"/></svg>
+                  <span>05 WIRE</span>
+                </div>
+                <p>Pitch-locked velvet bowed-glass &amp; silk-breath stereo harmonic halo feeding a live dual-head stereo tape loop.</p>
+              </div>
+              <div class="voice-row voice-row-muted">
+                <div class="voice-row-id">
+                  <span class="voice-tag">GEN</span>
+                  <span>ARP &amp; SPACE</span>
+                </div>
+                <p>Generative orbital arpeggiator (<code>DRIFT</code>, <code>BLOOM</code>, <code>PENDULUM</code>, <code>CASCADE</code>) into an 8-channel Hadamard FDN reverb with octave <code>SHIMMER</code>.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03 / Curated Starting Plates -->
+          <section class="landing-section">
+            <div class="section-head">
+              <span class="section-index">03</span>
+              <h2>STARTING PLATES</h2>
+              <span class="section-meta">SELECT ANY PLATE TO LAUNCH IN THE INSTRUMENT</span>
+            </div>
+            <div class="plates-grid">
+              <a class="plate-card" href="../?plate=0">
+                <div class="plate-card-top">
+                  <span>01</span>
+                  <span class="plate-polarity" title="Day Paper">○</span>
+                </div>
+                <div class="plate-card-name">FIRST LIGHT</div>
+                <div class="plate-card-meta">D LYDIAN<br />66 BPM · BLOOM</div>
+              </a>
+              <a class="plate-card" href="../?plate=1">
+                <div class="plate-card-top">
+                  <span>02</span>
+                  <span class="plate-polarity" title="Night Ink">●</span>
+                </div>
+                <div class="plate-card-name">VELVET HALO</div>
+                <div class="plate-card-meta">A MINOR 9<br />54 BPM · DRIFT</div>
+              </a>
+              <a class="plate-card" href="../?plate=2">
+                <div class="plate-card-top">
+                  <span>03</span>
+                  <span class="plate-polarity" title="Day Paper">○</span>
+                </div>
+                <div class="plate-card-name">STILL WATER</div>
+                <div class="plate-card-meta">F JUST 5-LIM<br />58 BPM · STILL</div>
+              </a>
+              <a class="plate-card" href="../?plate=3">
+                <div class="plate-card-top">
+                  <span>04</span>
+                  <span class="plate-polarity" title="Night Ink">●</span>
+                </div>
+                <div class="plate-card-name">GLASS RAIN</div>
+                <div class="plate-card-meta">E HIRAJOSHI<br />82 BPM · CASCADE</div>
+              </a>
+              <a class="plate-card" href="../?plate=4">
+                <div class="plate-card-top">
+                  <span>05</span>
+                  <span class="plate-polarity" title="Day Paper">○</span>
+                </div>
+                <div class="plate-card-name">SALT &amp; SILK</div>
+                <div class="plate-card-meta">C DORIAN<br />50 BPM · PENDULUM</div>
+              </a>
+            </div>
+          </section>
+
+          <!-- 04 / Studio Tools & Shortcuts -->
+          <section class="landing-section">
+            <div class="section-head">
+              <span class="section-index">04</span>
+              <h2>TOOLS &amp; SHORTCUTS</h2>
+              <span class="section-meta">EVERYTHING BUILT IN</span>
+            </div>
+            <div class="tools-grid">
+              <div class="tool-item">
+                <strong>SCULPT</strong>
+                <span>9 hairline macro sliders (Space, Shimmer, Velvet, Warmth, Tone, Tide, Drift, Arp Rate, Level) plus 7 tunings including pure Just Intonation.</span>
+              </div>
+              <div class="tool-item">
+                <strong>REC</strong>
+                <span>Capture bit-accurate 16-bit lossless stereo <code>.wav</code> straight from the Rust WASM worklet output.</span>
+              </div>
+              <div class="tool-item">
+                <strong>LINK</strong>
+                <span>Encode your entire patch—ridges, pins, step lengths, tuning, and parameters—into a shareable URL.</span>
+              </div>
+              <div class="tool-item">
+                <strong>BPM &amp; HUD</strong>
+                <span>Drag <code>BPM</code> vertically or scroll to shift tempo (28–148). Use the top-left HUD to change coprime step lengths &amp; clock divisions per ring.</span>
+              </div>
+            </div>
+            <div class="landing-shortcuts">
+              <span><code>SPACE</code> Play / Pause</span>
+              <span><code>1–5</code> Select Ring</span>
+              <span><code>A</code> Cycle Arp</span>
+              <span><code>D</code> Deal / <code>⇧D</code> Super Shuffle</span>
+              <span><code>F · W · R · H</code> Freeze · Drift · Rev · Half</span>
+              <span><code>T</code> Day / Night</span>
+            </div>
+          </section>
+
+          <!-- Minimal Footer -->
+          <footer class="landing-footer">
+            <span class="tele-meta">100% SYNTHESIZED · 0 SAMPLES · RUST + WEBASSEMBLY</span>
+            <div class="landing-footer-right">
+              <a href="../" class="pill-btn landing-cta-sm">OPEN INSTRUMENT →</a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/src/about.ts"></script>
+  </body>
+</html>

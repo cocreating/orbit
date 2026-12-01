@@ -1,5 +1,5 @@
-const CACHE_NAME = 'orbit-wasm-v1';
-const CORE_ASSETS = ['./', './index.html', './dsp.wasm', './worklet.js', './icon.svg', './manifest.webmanifest'];
+const CACHE_NAME = 'orbit-wasm-v2';
+const CORE_ASSETS = ['./', './index.html', './about/', './about/index.html', './dsp.wasm', './worklet.js', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

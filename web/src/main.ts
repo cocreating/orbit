@@ -14,8 +14,19 @@ function bootstrap(): void {
   const engine = new OrbitAudioEngine();
   const seq = new OrbitSequencer();
 
-  // Restore shared patch from URL hash if present
+  // Restore shared patch from URL hash, or pre-selected plate from /about (?plate=0..4)
   const loadedFromLink = seq.tryLoadFromHash(window.location.hash);
+  let loadedPlateName: string | null = null;
+  if (!loadedFromLink) {
+    const plateParam = new URLSearchParams(window.location.search).get('plate');
+    if (plateParam !== null && /^\d+$/.test(plateParam)) {
+      const idx = Number(plateParam);
+      if (idx >= 0 && idx < 5) {
+        const plate = seq.loadPlate(idx);
+        loadedPlateName = `PLATE ${plate.num} · ${plate.name}`;
+      }
+    }
+  }
 
   let toastTimer: number | null = null;
   const showToast = (msg: string): void => {
@@ -80,6 +91,10 @@ function bootstrap(): void {
     deck.applyTheme();
     deck.refreshAll();
     showToast('LOADED SHARED PATCH');
+  } else if (loadedPlateName) {
+    deck.applyTheme();
+    deck.refreshAll();
+    showToast(loadedPlateName);
   }
 
   // Main 60fps animation & polyrhythmic scheduler loop

@@ -54,6 +54,7 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the complete DSP signal g
   - **`BPM`**: Drag vertically or scroll mousewheel (`28–148 BPM`).
   - **`REC`**: Record bit-accurate 16-bit stereo `.wav` directly from the Rust WASM `AudioWorklet` output.
   - **`LINK`**: Encode the entire patch (ridges, pins, steps, arp mode/rate, tuning, parameters) into a shareable URL hash and copy to clipboard.
+  - **`ABOUT` (`/about/`)**: Open the minimal standalone overview & field guide page (shares the Day Paper / Night Ink theme and links directly to each starting plate via `?plate=0`–`4`).
 
 ### Keyboard Shortcuts
 
@@ -89,6 +90,8 @@ Generativeplay-R/
 │   └── ARCHITECTURE.md         # Signal flow, WASM FFI contract & portability guide
 └── web/                        # TypeScript + Vite offline-ready PWA
     ├── index.html
+    ├── about/
+    │   └── index.html          # Standalone minimal /about/ overview & guide page
     ├── public/
     │   ├── dsp.wasm            # Compiled release Rust DSP module (~78 KB)
     │   ├── worklet.js          # Zero-allocation AudioWorkletProcessor host
@@ -97,6 +100,7 @@ Generativeplay-R/
     │   └── icon.svg
     └── src/
         ├── main.ts             # App lifecycle, animation loop & PWA registration
+        ├── about.ts            # Standalone /about/ theme sync & keyboard shortcut
         ├── audio/              # AudioContext/Worklet bridge, WAV encoder & JI/ET scales
         ├── generative/         # Polyrhythmic OrbitSequencer, OrbitalArpeggiator, Plates & URL codec
         └── ui/                 # High-DPI OrbitCanvas, DeckController & Day/Night CSS
