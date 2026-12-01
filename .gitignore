@@ -1,0 +1,19 @@
+# Rust build artifacts
+/target/
+
+# Node / Vite artifacts
+/web/node_modules/
+/web/dist/
+*.tsbuildinfo
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs & local env
+*.log
+.env
+.env.*
+!.env.example

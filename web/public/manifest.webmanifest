@@ -1,0 +1,18 @@
+{
+  "name": "orbit — generative phase & feedback instrument",
+  "short_name": "orbit",
+  "description": "Minimal portable generative ambient, drone, resonator & no-input feedback instrument powered by Rust + WebAssembly.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e8e3da",
+  "theme_color": "#e8e3da",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

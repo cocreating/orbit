@@ -1,0 +1,15 @@
+[package]
+name = "orbit-dsp"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-sample generative ambient, drone, resonator, and feedback DSP engine compiled to WebAssembly."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "orbit_dsp"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+perf = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"

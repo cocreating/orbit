@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#e8e3da" id="meta-theme-color" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta
+      name="description"
+      content="ORBIT // R — Minimal portable generative ambient, drone, resonator & feedback instrument powered by Rust + WebAssembly."
+    />
+    <title>orbit — generative phase & feedback instrument</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Subtle archival paper / sumi grain overlay -->
+      <div class="grain-layer" aria-hidden="true"></div>
+
+      <!-- Top Swiss/Japanese Technical Telemetry Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span class="brand-name">orbit</span>
+            <span class="brand-tag">WASM·DSP</span>
+          </div>
+          <button id="btn-plate" class="pill-btn plate-btn" title="Cycle curated plates">
+            <span id="plate-num">01</span>
+            <span class="sep">·</span>
+            <span id="plate-name">FIRST LIGHT</span>
+          </button>
+        </div>
+
+        <div class="topbar-center">
+          <button id="btn-scale" class="tele-btn" title="Cycle scale / tuning">
+            <span id="readout-key">D</span>
+            <span id="readout-scale">LYDIAN</span>
+          </button>
+          <span class="tele-dot">·</span>
+          <div class="bpm-control" id="bpm-drag" title="Drag vertically or scroll to adjust tempo">
+            <span id="readout-bpm">66</span>
+            <span class="unit">BPM</span>
+          </div>
+          <span class="tele-dot hide-xs">·</span>
+          <span class="tele-meta hide-xs" id="readout-chord">DMAJ9</span>
+          <span class="tele-dot hide-sm">·</span>
+          <span class="tele-meta hide-sm">0 SAMPLES</span>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-rec" class="icon-btn" title="Record lossless stereo WAV">
+            <span class="rec-dot"></span>
+            <span id="rec-label">REC</span>
+          </button>
+          <button id="btn-share" class="icon-btn hide-xs" title="Copy shareable patch link">
+            LINK
+          </button>
+          <button id="btn-grain" class="icon-btn hide-sm" title="Toggle analog grain / 1-bit dither texture">
+            GRAIN
+          </button>
+          <button id="btn-theme" class="icon-btn" title="Toggle Day Paper / Night Ink">
+            <span id="theme-glyph">◐</span>
+          </button>
+          <button id="btn-guide" class="icon-btn" title="Instrument guide & shortcuts">?</button>
+        </div>
+      </header>
+
+      <!-- Main Interactive Visual-as-Score Orbit Field -->
+      <main class="stage" id="stage">
+        <canvas id="orbit-canvas" aria-label="Interactive concentric generative orbit score"></canvas>
+
+        <!-- Minimal floating selected-ring inspector (top-left of stage) -->
+        <aside class="ring-hud" id="ring-hud">
+          <div class="hud-row">
+            <span class="hud-label" id="hud-ring-name">DRONE</span>
+            <span class="hud-sub" id="hud-ring-desc">BEATING HARMONIC BED</span>
+          </div>
+          <div class="hud-controls">
+            <div class="hud-stepper" title="Independent polyrhythmic cycle length">
+              <span class="hud-micro">STEPS</span>
+              <button id="btn-steps-dec" class="micro-btn" aria-label="Decrease steps">−</button>
+              <span id="hud-steps-val" class="hud-val">11</span>
+              <button id="btn-steps-inc" class="micro-btn" aria-label="Increase steps">+</button>
+            </div>
+            <button id="btn-div-cycle" class="micro-pill" title="Cycle ring clock speed">
+              <span id="hud-div-val">1/2</span>
+            </button>
+            <button id="btn-ring-mute" class="micro-pill" title="Mute selected ring">MUTE</button>
+            <button id="btn-ring-clear" class="micro-pill" title="Flatten ring ridge">FLAT</button>
+          </div>
+        </aside>
+
+        <!-- Minimal floating status toast -->
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+        <!-- Subtle first-launch prompt inside center until played -->
+        <div id="start-hint" class="start-hint">
+          <span>PRESS ● OR SPACE TO WAKE ENGINE</span>
+          <span class="hint-sub">DRAG ON RINGS TO SCULPT · TAP NODES TO PIN · HOLD PAD TO PERFORM</span>
+        </div>
+      </main>
+
+      <!-- Expandable Sculpt Drawer (Architectural Hairline Sliders — zero knob clutter) -->
+      <section class="sculpt-drawer" id="sculpt-drawer" aria-hidden="true">
+        <div class="sculpt-grid" id="sculpt-grid"></div>
+        <div class="sculpt-tuning-bar">
+          <div class="tuning-group">
+            <span class="tuning-label">ROOT</span>
+            <div class="chip-row" id="root-chips"></div>
+          </div>
+          <div class="tuning-group">
+            <span class="tuning-label">SCALE</span>
+            <div class="chip-row" id="scale-chips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tactile Bottom Deck (yawp-inspired compact control bar) -->
+      <footer class="deck">
+        <!-- Left: 5 Orbit Voice Selectors -->
+        <div class="voice-strip" id="voice-strip" role="tablist" aria-label="Orbit voices"></div>
+
+        <!-- Center: Transport + Deal Die -->
+        <div class="transport-group">
+          <button
+            id="btn-deal"
+            class="deck-btn deal-btn"
+            title="Tap to deal new ridges · Hold 0.5s for Super Shuffle"
+          >
+            <svg class="die-icon" viewBox="0 0 18 18" width="15" height="15" aria-hidden="true">
+              <rect x="1.5" y="1.5" width="15" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.2" />
+              <circle cx="5.5" cy="5.5" r="1.15" fill="currentColor" />
+              <circle cx="9" cy="9" r="1.15" fill="currentColor" />
+              <circle cx="12.5" cy="12.5" r="1.15" fill="currentColor" />
+            </svg>
+            <span>DEAL</span>
+          </button>
+
+          <button id="btn-play" class="play-btn" aria-label="Play or pause engine" title="Play / Pause (Space)">
+            <span class="play-glyph" id="play-glyph"></span>
+          </button>
+
+          <button id="btn-sculpt" class="deck-btn" title="Open sound & feedback sculpting strip">
+            <span>SCULPT</span>
+          </button>
+        </div>
+
+        <!-- Right: 4 Momentary / Latchable Performance Pads -->
+        <div class="perf-pads" role="group" aria-label="Performance pads">
+          <button class="pad-btn" data-pad="freeze" title="Hold to freeze tape & reverb (double-tap to latch)">
+            FREEZE
+          </button>
+          <button class="pad-btn" data-pad="drift" title="Hold for deep analog wow/flutter drift (double-tap to latch)">
+            DRIFT
+          </button>
+          <button class="pad-btn" data-pad="rev" title="Hold to reverse live tape loop (double-tap to latch)">
+            REV
+          </button>
+          <button class="pad-btn" data-pad="half" title="Hold for half-speed octave drop (double-tap to latch)">
+            HALF
+          </button>
+        </div>
+      </footer>
+
+      <!-- Minimal Architectural Guide Modal -->
+      <div id="guide-modal" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+          <div class="modal-head">
+            <h2 id="guide-title">ORBIT // FIELD GUIDE</h2>
+            <button id="btn-guide-close" class="icon-btn" aria-label="Close guide">✕</button>
+          </div>
+          <div class="modal-body">
+            <p class="guide-manifesto">
+              ALL SOUNDS ARE SYNTHESIZED LIVE IN RUST → WEBASSEMBLY. NO SAMPLES. FIVE CONCENTRIC RINGS
+              ROTATE AT INDEPENDENT LENGTHS, DRIFTING IN AND OUT OF PHASE.
+            </p>
+            <div class="guide-grid">
+              <div>
+                <h3>GESTURES</h3>
+                <ul>
+                  <li><strong>DRAG ON A RING</strong> — Sculpt its continuous ridge. Higher hills swell drones, open tone, and raise trigger probability.</li>
+                  <li><strong>TAP A STEP DOT</strong> — Pin (solid dot = always fires), tap again to silence (×), tap again to return to ridge.</li>
+                  <li><strong>TAP / HOLD DEAL</strong> — Tap to deal fresh ridges; hold 0.5s for <em>Super Shuffle</em> (new scale, tempo, lengths &amp; space).</li>
+                  <li><strong>HOLD PERFORMANCE PADS</strong> — Momentary <code>FREEZE</code>, <code>DRIFT</code>, <code>REV</code>, <code>HALF</code>. Double-tap or Shift-click to latch.</li>
+                </ul>
+              </div>
+              <div>
+                <h3>5 VOICES (RUST WASM)</h3>
+                <ul>
+                  <li><strong>01 SUB</strong> — Deep beating sub-fundamental anchor with slow tectonic glide.</li>
+                  <li><strong>02 DRONE</strong> — 4-voice micro-detuned harmonic bed with autonomous <code>TIDE</code> breathing.</li>
+                  <li><strong>03 CHORD</strong> — Slow-attack glass/felt FM swells populating the center harmonic polygon.</li>
+                  <li><strong>04 PLUCK</strong> — 1-sample fractional-delay Karplus-Strong &amp; modal body resonator.</li>
+                  <li><strong>05 WIRE</strong> — Stereo 1-sample no-input feedback matrix &amp; live tape air loop.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="guide-keys">
+              <span><code>SPACE</code> Play/Pause</span>
+              <span><code>1–5</code> Select Ring</span>
+              <span><code>D</code> Deal</span>
+              <span><code>F / W / R / H</code> Freeze / Drift / Rev / Half</span>
+              <span><code>T</code> Day/Night</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
